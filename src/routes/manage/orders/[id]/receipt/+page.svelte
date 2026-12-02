@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import Receipt from "#lib/components/Receipt.svelte";
-  import { getReceiptOrder, markOrderPaid } from "../../data.remote";
+  import { getReceiptOrder, markOrderPaid } from "../../data.remote.ts";
 
   const id = $derived(page.params.id!);
   const q = $derived(getReceiptOrder(id));

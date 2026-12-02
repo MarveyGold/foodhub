@@ -151,7 +151,7 @@
   <Tabbar
     labels
     icons
-    class="fixed bottom-0 left-0 z-20 overflow-visible! md:hidden {path.startsWith(
+    class="fixed bottom-0 left-0 z-20 !overflow-visible md:hidden {path.startsWith(
       '/cart',
     )
       ? 'hide-thumb'
@@ -174,7 +174,8 @@
       <!-- cart: a tab, styled as a raised FAB -->
       <TabbarLink
         href="/cart"
-        active={path.startsWith("/cart")} linkProps={{ "aria-label": "Cart" }}
+        active={path.startsWith("/cart")}
+        linkProps={{ "aria-label": "Cart" }}
         class="overflow-visible!"
         colors={{
           iconBgIos: "",
