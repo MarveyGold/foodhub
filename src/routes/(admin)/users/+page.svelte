@@ -1,5 +1,13 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import {
+    BlockTitle,
+    Block,
+    List,
+    ListInput,
+    ListItem,
+    Button,
+  } from "konsta/svelte";
   import type { PageData, ActionData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -9,17 +17,19 @@
   let total = $derived(form?.total ?? data.total);
   let searchValue = $state(data.search ?? "");
 
-  let roleFilter = $state("");
   let searching = $state(false);
 </script>
 
-<div class="p-6 max-w-5xl mx-auto">
-  <h1 class="text-xl font-semibold mb-4">Users</h1>
+<svelte:head>
+  <title>Users | Hadeva Bakes</title>
+</svelte:head>
+
+<main class="mx-auto w-full max-w-2xl pb-24">
+  <BlockTitle large>Users</BlockTitle>
 
   <form
     method="POST"
     action="?/searchUser"
-    class="flex gap-2 mb-4"
     use:enhance={() => {
       searching = true;
       return async ({ update }) => {
@@ -28,52 +38,46 @@
       };
     }}
   >
-    <input
-      type="text"
-      name="q"
-      bind:value={searchValue}
-      placeholder="Search by username"
-      class="border rounded px-3 py-2 flex-1"
-    />
-    <button
-      type="submit"
-      disabled={searching}
-      class="px-4 py-2 rounded bg-black text-white disabled:opacity-50"
-    >
-      {searching ? "Searching…" : "Search"}
-    </button>
+    <List strongIos insetIos>
+      <ListInput
+        label="Search"
+        type="text"
+        name="q"
+        placeholder="Search by username"
+        bind:value={searchValue}
+      />
+    </List>
+    <Block>
+      <Button rounded type="submit" disabled={searching}>
+        {searching ? "Searching…" : "Search"}
+      </Button>
+    </Block>
   </form>
 
-  <p class="text-sm text-gray-500 mb-2">{total} user{total === 1 ? "" : "s"}</p>
+  <Block class="!my-2 text-sm opacity-70">
+    {total} user{total === 1 ? "" : "s"}
+  </Block>
 
-  <table class="w-full border-collapse text-sm">
-    <thead>
-      <tr class="text-left border-b">
-        <th class="py-2 pr-4">Username</th>
-        <th class="py-2 pr-4">Name</th>
-        <th class="py-2 pr-4">Role</th>
-        <th class="py-2 pr-4">Created</th>
-        <th class="py-2 pr-4"></th>
-      </tr>
-    </thead>
-    <tbody>
+  {#if users.length === 0}
+    <Block class="py-8 text-center text-sm opacity-70">No users found</Block>
+  {:else}
+    <List strongIos insetIos>
       {#each users as user (user.id)}
-        <tr class="border-b hover:bg-gray-50">
-          <td class="py-2 pr-4">{user.username ?? "—"}</td>
-          <td class="py-2 pr-4">{user.name}</td>
-          <td class="py-2 pr-4">
-            <span class="px-2 py-0.5 rounded bg-gray-100 text-xs">{user.role}</span>
-          </td>
-          <td class="py-2 pr-4">{new Date(user.createdAt).toLocaleDateString()}</td>
-          <td class="py-2 pr-4">
-            <a href={`/users/${user.username}`} class="text-blue-600 hover:underline">Edit</a>
-          </td>
-        </tr>
-      {:else}
-        <tr>
-          <td colspan="5" class="py-6 text-center text-gray-400">No users found</td>
-        </tr>
+        <ListItem
+          link
+          href="/users/{user.username}"
+          title={user.name}
+          subtitle={user.username ?? "—"}
+          text="Joined {new Date(user.createdAt).toLocaleDateString()}"
+        >
+          {#snippet after()}
+            <span
+              class="rounded-full bg-stone-500/10 px-2 py-0.5 text-xs text-stone-400"
+              >{user.role}</span
+            >
+          {/snippet}
+        </ListItem>
       {/each}
-    </tbody>
-  </table>
-</div>
+    </List>
+  {/if}
+</main>

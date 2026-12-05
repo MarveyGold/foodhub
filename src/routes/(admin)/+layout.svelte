@@ -48,7 +48,7 @@
     }`;
 </script>
 
-<App theme="material" safeAreas>
+<App theme="ios" safeAreas>
   <Page class="pb-safe-24 md:pb-6!">
     <Navbar>
       {#snippet left()}
@@ -88,7 +88,7 @@
       {/snippet}
     </Navbar>
 
-    <div class="mx-auto w-full max-w-screen-xl">
+    <div class="mx-auto w-full max-w-screen-xl pt-16">
       {@render children()}
     </div>
   </Page>

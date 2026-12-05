@@ -1,10 +1,21 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import type { SubmitFunction } from "@sveltejs/kit";
+  import {
+    Block,
+    BlockTitle,
+    List,
+    ListInput,
+    ListItem,
+    Toggle,
+    Button,
+  } from "konsta/svelte";
 
   let name = $state("");
   let category = $state("");
   let price = $state("");
+  let size = $state("");
+  let layers = $state("");
   let description = $state("");
   let available = $state(true);
   let hasPreview = $state(false);
@@ -25,7 +36,7 @@
   let lastY = 0;
   let lastDist = 0;
 
-  const SIZE = 400; // crop box size
+  const SIZE = 400;
 
   function handleImage(
     event: Event & { currentTarget: EventTarget & HTMLInputElement },
@@ -53,7 +64,6 @@
     if (cropping) requestAnimationFrame(drawCanvas);
   }
 
-  // Touch events for mobile
   function onTouchStart(e: TouchEvent) {
     if (e.touches.length === 1) {
       dragging = true;
@@ -68,12 +78,9 @@
   }
 
   function onTouchMove(e: TouchEvent) {
-    e.preventDefault();
     if (e.touches.length === 1 && dragging) {
-      const dx = e.touches[0].clientX - lastX;
-      const dy = e.touches[0].clientY - lastY;
-      offsetX += dx;
-      offsetY += dy;
+      offsetX += e.touches[0].clientX - lastX;
+      offsetY += e.touches[0].clientY - lastY;
       lastX = e.touches[0].clientX;
       lastY = e.touches[0].clientY;
     } else if (e.touches.length === 2) {
@@ -81,8 +88,7 @@
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY,
       );
-      const delta = dist / lastDist;
-      scale *= delta;
+      scale *= dist / lastDist;
       lastDist = dist;
     }
   }
@@ -91,7 +97,6 @@
     dragging = false;
   }
 
-  // Mouse events for desktop
   function onMouseDown(e: MouseEvent) {
     dragging = true;
     lastX = e.clientX;
@@ -170,455 +175,143 @@
       Pinch to zoom · Drag to pan
     </p>
     <div class="flex gap-3 p-4 pb-8 bg-stone-950 shrink-0">
-      <button
-        type="button"
-        onclick={confirmCrop}
-        class="flex-1 bg-[#f54504] text-white font-bold py-3 rounded-full"
-      >
-        Use Photo
-      </button>
-      <button
-        type="button"
-        onclick={cancelCrop}
-        class="flex-1 border border-white/20 text-white font-bold py-3 rounded-full"
-      >
-        Cancel
-      </button>
+      <Button large rounded onclick={confirmCrop}>Use Photo</Button>
+      <Button large rounded outline onclick={cancelCrop}>Cancel</Button>
     </div>
   </div>
 {/if}
 
-<main class="text-on-background">
-  <div class="section-header">
-    <h2>Add New Menu Item</h2>
-  </div>
+<svelte:head>
+  <title>Add Menu Item | Hadeva Bakes</title>
+</svelte:head>
+
+<main class="mx-auto w-full max-w-lg pb-24">
+  <h2 class="px-4 pt-4 text-2xl font-bold">Add New Menu Item</h2>
 
   <form method="POST" enctype="multipart/form-data" use:enhance={handleEnhance}>
-    <div class="field-group">
-      <label class="field-label"
-        >Photo
-        <div
-          class="upload-zone"
-          class:has-preview={hasPreview}
-          aria-label="Upload dish photo"
-          onclick={(e) => {
-  e.stopPropagation();
-  fileInput?.click();
-}}        >
-          <input
-            bind:this={fileInput}
-            type="file"
-            name="image"
-            accept="image/*"
-            hidden
-            onchange={handleImage}
-          />
-          {#if hasPreview}
-            <img src={croppedPreview} alt="Dish preview" class="preview-img" />
-            <button
-              type="button"
-              onclick={(e) => {
-                e.stopPropagation();
-                fileInput?.click();
-              }}
-              class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-3 py-1 rounded-full"
-            >
-              Change
-            </button>
-          {:else}
-            <div class="upload-placeholder">
-              <span class="material-symbols-outlined upload-icon"
-                >add_a_photo</span
-              >
-              <p class="upload-label">Tap to upload dish photo</p>
-              <p class="upload-caption">High-res JPG or PNG preferred</p>
-            </div>
-          {/if}
-        </div>
-      </label>
-    </div>
+    <input
+      bind:this={fileInput}
+      type="file"
+      name="image"
+      accept="image/*"
+      hidden
+      onchange={handleImage}
+    />
+    {#if available}
+      <input type="hidden" name="stock" value="on" />
+    {/if}
 
-    <div class="field-group">
-      <label class="field-label" for="dish-name">Name</label>
-      <input
-        id="dish-name"
-        class="field-input"
-        name="name"
+    <BlockTitle>Photo</BlockTitle>
+    <Block strong inset>
+      <button
+        type="button"
+        aria-label="Upload dish photo"
+        onclick={() => fileInput?.click()}
+        class="relative w-full aspect-video rounded-xl overflow-hidden flex items-center justify-center border-2 border-dashed border-primary/40 bg-primary/5 active:bg-primary/10 transition-colors {hasPreview
+          ? 'border-solid border-primary'
+          : ''}"
+      >
+        {#if hasPreview}
+          <img
+            src={croppedPreview}
+            alt="Dish preview"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <span
+            class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-3 py-1 rounded-full"
+          >
+            Change
+          </span>
+        {:else}
+          <span class="flex flex-col items-center gap-2 text-primary">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="28"
+              height="28"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z" />
+            </svg>
+            <span class="text-sm font-semibold">Tap to upload dish photo</span>
+            <span class="text-xs opacity-60">High-res JPG or PNG preferred</span
+            >
+          </span>
+        {/if}
+      </button>
+    </Block>
+
+    <List strongIos insetIos>
+      <ListInput
+        label="Name"
         type="text"
+        name="name"
+        placeholder="e.g. Chocolate Fudge Cake"
         bind:value={name}
       />
-    </div>
-
-    <div class="grid-2">
-      <div class="field-group">
-        <label class="field-label" for="category">Category</label>
-        <div class="select-wrap">
-          <select id="category" class="field-input" name="category">
-            <option value="" disabled selected>Select</option>
-            <option value="cake">Cakes</option>
-            <option value="snacks">Snacks</option>
-            <option value="drinks">Drinks</option>
-          </select>
-          <span class="material-symbols-outlined select-arrow"
-            >keyboard_arrow_down</span
-          >
-        </div>
-      </div>
-      <div class="field-group">
-        <label class="field-label" for="price">Price (₦)</label>
-        <input
-          id="price"
-          class="field-input"
-          type="number"
-          name="price"
-          placeholder="0.00"
-          bind:value={price}
-        />
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="field-group">
-        <label for="size" class="field-label">Inches</label>
-        <input type="number" name="size" class="field-input" />
-      </div>
-      <div class="field-group">
-        <label for="layers" class="field-label">Layers</label>
-        <input type="number" name="layers" class="field-input" />
-      </div>
-    </div>
-
-    <div class="field-group">
-      <label class="field-label" for="description">Description</label>
-      <textarea
-        id="description"
-        name="description"
-        class="field-input"
-        rows="3"
-        placeholder="Describe the flavors, ingredients, and soul of this dish..."
-        bind:value={description}
-      ></textarea>
-    </div>
-
-    <div class="toggle-row">
-      <div class="toggle-text">
-        <span class="toggle-title">Item Availability</span>
-        <span class="toggle-caption">Visible to customers immediately</span>
-      </div>
-      <div class="toggle-track" class:active={available}>
-        <input
-          name="stock"
-          id="toggle"
-          type="checkbox"
-          class="toggle-input"
-          bind:checked={available}
-        />
-        <label
-          for="toggle"
-          class="toggle-thumb"
-          aria-label="Toggle availability"
-        ></label>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button type="submit" class="btn-primary">
-        <span class="material-symbols-outlined">save</span>
-        Save to Menu
-      </button>
-      <button type="button" class="btn-outline" onclick={handleCancel}
-        >Cancel</button
+      <ListInput
+        label="Category"
+        type="select"
+        name="category"
+        dropdown
+        bind:value={category}
       >
-    </div>
+        <option value="" disabled>Select</option>
+        <option value="cake">Cakes</option>
+        <option value="snacks">Snacks</option>
+        <option value="drinks">Drinks</option>
+      </ListInput>
+      <ListInput
+        label="Price (₦)"
+        type="number"
+        name="price"
+        inputmode="decimal"
+        placeholder="0.00"
+        bind:value={price}
+      />
+      <ListInput
+        label="Inches"
+        type="number"
+        name="size"
+        inputmode="numeric"
+        bind:value={size}
+      />
+      <ListInput
+        label="Layers"
+        type="number"
+        name="layers"
+        inputmode="numeric"
+        bind:value={layers}
+      />
+      <ListInput
+        label="Description"
+        type="textarea"
+        name="description"
+        placeholder="Describe the flavors, ingredients, and soul of this dish..."
+        inputClass="!h-20 resize-none"
+        bind:value={description}
+      />
+    </List>
+
+    <List strongIos insetIos>
+      <ListItem
+        title="Item Availability"
+        footer="Visible to customers immediately"
+      >
+        {#snippet after()}
+          <Toggle
+            checked={available}
+            onChange={() => (available = !available)}
+          />
+        {/snippet}
+      </ListItem>
+    </List>
+
+    <Block class="space-y-3 pb-10">
+      <Button large rounded type="submit">Save to Menu</Button>
+      <Button large rounded outline type="button" onclick={handleCancel}
+        >Cancel</Button
+      >
+    </Block>
   </form>
 </main>
-
-<style>
-  :root {
-    --font-brand: "Plus Jakarta Sans", sans-serif;
-    --font-body: "Be Vietnam Pro", sans-serif;
-    --radius-lg: 0.5rem;
-    --radius-xl: 0.75rem;
-    --radius-full: 9999px;
-    --spacing-xs: 4px;
-    --spacing-sm: 12px;
-    --spacing-md: 24px;
-    --spacing-lg: 48px;
-    --spacing-gutter: 20px;
-  }
-
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  main {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: var(--spacing-md) var(--spacing-gutter) 120px;
-  }
-
-  .section-header {
-    margin-bottom: var(--spacing-lg);
-  }
-
-  .section-header h2 {
-    font-family: var(--font-brand);
-    font-size: 32px;
-    font-weight: 700;
-    margin-bottom: var(--spacing-xs);
-  }
-
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-  }
-
-  .field-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-  }
-
-  .field-label {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--color-on-surface-variant);
-  }
-
-  .field-input {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-container-low);
-    color: black;
-    border: 1px solid var(--color-outline-variant);
-    font-family: var(--font-body);
-    font-size: 16px;
-    outline: none;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
-    appearance: none;
-  }
-
-  .field-input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 1px var(--color-primary);
-  }
-
-  textarea.field-input {
-    resize: none;
-  }
-
-  .upload-zone {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-xl);
-    border: 2px dashed var(--color-outline-variant);
-    background: var(--color-surface-container-low);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    overflow: hidden;
-    position: relative;
-    transition: border-color 0.2s;
-  }
-
-  .upload-zone:hover {
-    border-color: var(--color-primary);
-  }
-  .upload-zone.has-preview {
-    border-style: solid;
-    border-color: var(--color-primary);
-  }
-
-  .preview-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .upload-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-sm);
-  }
-
-  .upload-icon {
-    font-size: 36px;
-    color: var(--color-outline);
-    transition: color 0.2s;
-  }
-
-  .upload-zone:hover .upload-icon {
-    color: var(--color-primary);
-  }
-  .upload-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-on-surface-variant);
-  }
-  .upload-caption {
-    font-size: 12px;
-    color: var(--color-outline);
-  }
-
-  .select-wrap {
-    position: relative;
-  }
-  .select-wrap select {
-    padding-right: 48px;
-  }
-
-  .select-arrow {
-    position: absolute;
-    right: var(--spacing-md);
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: var(--color-outline);
-    font-size: 20px;
-  }
-
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-md);
-  }
-
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-md);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface-container-high);
-    border: 1px solid
-      color-mix(in srgb, var(--color-outline-variant) 30%, transparent);
-  }
-
-  .toggle-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .toggle-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-on-surface);
-  }
-  .toggle-caption {
-    font-size: 12px;
-    color: var(--color-on-surface-variant);
-  }
-
-  .toggle-track {
-    position: relative;
-    width: 48px;
-    height: 24px;
-    flex-shrink: 0;
-  }
-  .toggle-input {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-
-  .toggle-thumb {
-    display: block;
-    width: 48px;
-    height: 24px;
-    border-radius: var(--radius-full);
-    background: var(--color-surface-variant);
-    cursor: pointer;
-    transition: background 0.3s;
-    position: relative;
-  }
-
-  .toggle-thumb::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 18px;
-    height: 18px;
-    border-radius: var(--radius-full);
-    background: white;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s;
-  }
-
-  .toggle-track.active .toggle-thumb {
-    background: var(--color-primary);
-  }
-  .toggle-track.active .toggle-thumb::after {
-    transform: translateX(24px);
-  }
-
-  .actions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    padding-top: var(--spacing-md);
-  }
-
-  .btn-primary {
-    width: 100%;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius-full);
-    padding: var(--spacing-md) 0;
-    font-family: var(--font-body);
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-sm);
-    box-shadow: 0 4px 12px rgba(158, 0, 39, 0.3);
-    transition:
-      filter 0.15s,
-      transform 0.1s;
-  }
-
-  .btn-primary:hover {
-    filter: brightness(1.1);
-  }
-  .btn-primary:active {
-    transform: scale(0.98);
-  }
-
-  .btn-outline {
-    width: 100%;
-    background: transparent;
-    color: var(--color-primary);
-    border: 2px solid var(--color-primary);
-    border-radius: var(--radius-full);
-    padding: var(--spacing-md) 0;
-    font-family: var(--font-body);
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background 0.15s,
-      transform 0.1s;
-  }
-
-  .btn-outline:hover {
-    background: color-mix(in srgb, var(--color-primary) 5%, transparent);
-  }
-  .btn-outline:active {
-    transform: scale(0.98);
-  }
-</style>
