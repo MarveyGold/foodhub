@@ -1,5 +1,6 @@
 <!-- src/routes/+layout.svelte -->
 <script lang="ts">
+  import { App } from "konsta/svelte";
   import "../app.css";
 
   let { children } = $props();
@@ -13,5 +14,7 @@
   />
 </svelte:head>
 <main class="light">
-  {@render children()}
+  <App theme="ios" safeAreas>
+    {@render children()}
+  </App>
 </main>

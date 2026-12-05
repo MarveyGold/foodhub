@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cartStore, syncCart, removeItem } from "#lib/cart";
+  import { BlockTitle } from "konsta/svelte";
   $effect(() => syncCart());
   console.log($cartStore);
   let total = $derived($cartStore.reduce((sum, i) => sum + i.cost, 0));
@@ -10,7 +11,7 @@
     id="cart"
     class="py-20 px-6 h-[80vh] w-[95vw] mx-auto flex flex-col text-(--color-on-background) items-center justify-between"
   >
-    <h2>Cart Is Empty</h2>
+    <BlockTitle>Cart Is Empty</BlockTitle>
     <div>
       <p>Oops! Looks like your cart is empty.</p>
       <p>Check out the menu and add your favourite items to the cart</p>
@@ -22,7 +23,6 @@
   </section>
 {:else}
   <div class="p-4 pb-38 md:pb-49 max-w-3xl mx-auto">
-    <h2 class="text-2xl font-bold text-white mb-6">Your Cart</h2>
     <div class="flex flex-col gap-4">
       {#each $cartStore as item (item.id)}
         <div
@@ -60,7 +60,7 @@
               viewBox="0 0 24 24"
             >
               <path
-                d="M9 3v1H4v2h1v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6h1V4h-5V3H9zm0 5h2v9H9V8zm4 0h2v9h-2V8z"
+                d="M9 3v1H4v2h1v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6h1V4h-5V3H9zm0 5BlockTitlev9H9V8zm4 0BlockTitlev9h-2V8z"
               />
             </svg>
           </button>

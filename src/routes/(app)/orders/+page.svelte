@@ -12,13 +12,15 @@
 </script>
 
 <div class="p-4 pb-24">
-  <h2 class="mb-6 text-2xl font-bold text-white">Your Orders</h2>
+  <h2 class="mb-6 text-2xl font-bold">Your Orders</h2>
 
   {#if orders.length === 0}
     <div class="py-20 text-center text-surface-tint">
       <h3 class="mb-2 text-lg font-bold text-primary">No orders yet</h3>
       <p class="text-sm">Your placed orders will show up here.</p>
-      <a href="/menu" class="mt-4 inline-block text-amber-500 underline">Browse the menu</a>
+      <a href="/menu" class="mt-4 inline-block text-amber-500 underline"
+        >Browse the menu</a
+      >
     </div>
   {:else}
     <div class="flex flex-col gap-4">
@@ -38,16 +40,22 @@
           <div class="flex flex-col gap-1">
             {#each order.items as item}
               <p class="text-xs text-surface-tint">
-                {item.quantity}x {item.name}{item.flavour ? ` (${item.flavour})` : ""}
+                {item.quantity}x {item.name}{item.flavour
+                  ? ` (${item.flavour})`
+                  : ""}
               </p>
             {/each}
           </div>
 
-          <div class="mt-3 flex items-center justify-between border-t border-surface-container pt-2">
+          <div
+            class="mt-3 flex items-center justify-between border-t border-surface-container pt-2"
+          >
             <span class="text-xs text-surface-tint">
               {new Date(order.createdAt).toLocaleDateString()}
             </span>
-            <span class="text-sm font-bold text-amber-500">₦{order.total.toLocaleString()}</span>
+            <span class="text-sm font-bold text-amber-500"
+              >₦{order.total.toLocaleString()}</span
+            >
           </div>
         </div>
       {/each}
