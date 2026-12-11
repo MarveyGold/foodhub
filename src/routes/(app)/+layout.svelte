@@ -20,7 +20,7 @@
   import { untrack } from "svelte";
   import { menuCache, ordersCache } from "#lib/cache.svelte";
   import type { LayoutProps } from "./$types";
-
+  import { toast } from "@yusufceng1z/ding-svelte";
   let { children }: LayoutProps = $props();
 
   const path = $derived(page.url.pathname);
@@ -37,6 +37,7 @@
   const closePopover = () => (popoverOpened = false);
 
   $effect(() => {
+    toast.success("Testing");
     const signedIn = !!user;
     // untrack: load() reads cache state and would otherwise re-trigger this effect
     untrack(() => {

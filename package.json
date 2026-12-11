@@ -21,6 +21,7 @@
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.20.1",
+    "@yusufceng1z/ding-svelte": "^0.0.10",
     "autoprefixer": "^10.5.4",
     "better-auth": "^1.7.1",
     "eslint": "^10.9.0",
